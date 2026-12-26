@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>L'Arène Olfactive — Art-Parfumerie</title>
+  <link rel="stylesheet" href="Style.css">
+</head>
+<body>
+
+  <!-- EN-TÊTE ET MENU -->
+  <header class="navbar">
+    <a href="index.html" class="back-home-btn" aria-label="Retour à l'accueil" title="Retour à l'accueil">
+   ←
+    </a>
+    
+    <nav class="nav-links">
+      <form id="navSearchForm" class="nav-search-form">
+        <input type="text" id="navSearchInput" placeholder="Rechercher un parfum..." data-i18n-placeholder="searchPlaceholder">
+      </form>
+
+     
+      <a href="catalogue.html" data-i18n="navCatalogue">Catalogue</a>
+      <a href="jeux.html">Jeu</a>
+      <a href="chat.html" data-i18n="navChat">Chat</a>
+     <a href="catalogue.html#panier" class="nav-cart-btn" aria-label="Panier">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <path d="M16 10a4 4 0 0 1-8 0"></path>
+        </svg>
+      </a>
+
+
+      <!-- Menu Paramètres -->
+      <div class="settings-wrapper">
+        <button type="button" id="settingsToggleBtn" class="settings-btn" title="Paramètres" aria-label="Paramètres">⚙️</button>
+        <div id="settingsMenu" class="settings-menu">
+          <div class="settings-group">
+            <span class="settings-label" data-i18n="labelTheme">Apparence</span>
+            <div class="settings-options">
+              <button type="button" class="setting-opt-btn active" data-theme="dark" data-i18n="themeDark">Noir</button>
+              <button type="button" class="setting-opt-btn" data-theme="light" data-i18n="themeLight">Blanc</button>
+            </div>
+          </div>
+          <div class="settings-group">
+            <span class="settings-label" data-i18n="labelLang">Langue</span>
+            <div class="settings-options">
+              <button type="button" class="setting-opt-btn active" data-lang="fr">FR</button>
+              <button type="button" class="setting-opt-btn" data-lang="en">EN</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+
+    </nav>
+  </header>
+
+  <!-- HUB DES JEUX OLFACTIFS -->
+  <section id="jeu" class="game-section" style="padding-top: 130px;">
+    <h2 class="section-title">L'Arène <span>Olfactive</span></h2>
+    <p class="section-subtitle">4 défis pour tester votre nez, grimper en grade et débloquer le code <strong>NEZ10 (-10%)</strong>.</p>
+
+    <!-- Tableau de bord joueur -->
+    <div class="player-stats">
+      <div class="stat-pill">Grade : <strong id="playerRank">Curieux</strong></div>
+      <div class="stat-pill">Points : <strong id="playerPoints">0</strong> pts</div>
+      <div class="stat-pill">Série : <strong id="playerStreak">x1</strong></div>
+      <div class="stat-pill promo-pill" id="promoStatus">Promo -10% à 500 pts</div>
+    </div>
+
+    <!-- Onglets des 4 jeux -->
+    <div class="game-tabs">
+      <button class="game-tab active" data-game="pyramid">Pyramide Aveugle</button>
+      <button class="game-tab" data-game="intruder">L'Intrus (10s)</button>
+      <button class="game-tab" data-game="duel">Duel des Maisons</button>
+      <button class="game-tab" data-game="daily">Nez du Jour</button>
+    </div>
+
+    <div class="quiz-card">
+      <!-- JEU 1 : LA PYRAMIDE AVEUGLE -->
+      <div id="game-pyramid" class="game-panel active">
+        <div class="quiz-header">
+          <span>Niveau Expert</span>
+          <span class="quiz-score">Gain actuel : <strong id="pyrReward">10</strong> pts</span>
+        </div>
+        <div class="pyramid-clues">
+          <div class="clue-box"><strong>Fond :</strong> <span id="pyrBase"></span></div>
+          <div class="clue-box locked" id="pyrHeartBox"><strong>Cœur :</strong> <span id="pyrHeart">Masqué</span></div>
+          <div class="clue-box locked" id="pyrTopBox"><strong>Tête :</strong> <span id="pyrTop">Masqué</span></div>
+        </div>
+        <button id="pyrRevealBtn" class="filter-btn" style="margin-bottom: 20px;">Révéler un indice (-3 pts)</button>
+        <div id="pyrOptions" class="quiz-options"></div>
+        <p id="pyrFeedback" class="quiz-feedback"></p>
+        <button id="pyrNextBtn" class="btn-primary quiz-next-btn" style="display:none;">Parfum suivant</button>
+      </div>
+
+      <!-- JEU 2 : L'INTRUS OLFACTIF (CHRONO) -->
+      <div id="game-intruder" class="game-panel">
+        <div class="quiz-header">
+          <span id="intTarget">Trouvez la fausse note</span>
+          <span class="quiz-score">Chrono : <strong id="intTimer">10</strong>s</span>
+        </div>
+        <div class="timer-bar-bg"><div id="intTimerBar" class="timer-bar-fill"></div></div>
+        <p id="intQuestion" class="quiz-question"></p>
+        <div id="intOptions" class="quiz-options"></div>
+        <p id="intFeedback" class="quiz-feedback"></p>
+        <button id="intStartBtn" class="btn-primary quiz-next-btn">Lancer le défi</button>
+      </div>
+
+      <!-- JEU 3 : LE DUEL DES MAISONS (SURVIE) -->
+      <div id="game-duel" class="game-panel">
+        <div class="quiz-header">
+          <span>Vies : <strong id="duelLives">3</strong> / 3</span>
+          <span class="quiz-score">Série Duel : <strong id="duelScore">0</strong></span>
+        </div>
+        <p id="duelQuestion" class="quiz-question"></p>
+        <div id="duelOptions" class="quiz-options duel-grid"></div>
+        <p id="duelFeedback" class="quiz-feedback"></p>
+        <button id="duelNextBtn" class="btn-primary quiz-next-btn" style="display:none;">Duel suivant</button>
+      </div>
+
+      <!-- JEU 4 : LE NEZ DU JOUR (WORDLE) -->
+      <div id="game-daily" class="game-panel">
+        <div class="quiz-header">
+          <span>Défi quotidien</span>
+          <span class="quiz-score">Essais : <strong id="dailyTries">4</strong> restants</span>
+        </div>
+        <p class="daily-intro">Trouvez le parfum mystère du jour en 4 essais.</p>
+        <div class="daily-form">
+          <input type="text" id="dailyInput" list="dailyDatalist" placeholder="Tapez un nom de parfum...">
+          <datalist id="dailyDatalist"></datalist>
+          <button id="dailyGuessBtn" class="btn-primary" style="border:none; cursor:pointer;">Valider</button>
+        </div>
+        <div id="dailyHistory" class="daily-history"></div>
+        <p id="dailyFeedback" class="quiz-feedback"></p>
+      </div>
+    </div>
+  </section>
+
+  <script src="script.js"></script>
+</body>
+</html>

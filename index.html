@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>L'univers des parfumophiles</title>
+  <link rel="stylesheet" href="Style.css">
+</head>
+<body>
+
+  <!-- EN-TÊTE ET MENU -->
+  <header class="navbar">
+    <div class="logo">
+      <img src="logo.png" alt="Logo Art-Parfumerie" class="logo-img">
+    </div>
+   
+    <nav class="nav-links">
+      <!-- Barre de recherche rapide en haut -->
+      <form id="navSearchForm" class="nav-search-form">
+        <input type="text" id="navSearchInput" placeholder="Rechercher un parfum..." data-i18n-placeholder="searchPlaceholder">
+      </form>
+
+      <a href="catalogue.html" data-i18n="navCatalogue">Catalogue</a>
+      <a href="jeux.html" >Jeu</a>
+      <a href="chat.html" class="btn-primary"> chat </a>
+      <a href="catalogue.html#panier" class="nav-cart-btn" aria-label="Panier">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <path d="M16 10a4 4 0 0 1-8 0"></path>
+        </svg>
+      </a>
+
+
+      <!-- Menu Paramètres -->
+      <div class="settings-wrapper">
+        <button type="button" id="settingsToggleBtn" class="settings-btn" title="Paramètres" aria-label="Paramètres">⚙️</button>
+        <div id="settingsMenu" class="settings-menu">
+          <div class="settings-group">
+            <span class="settings-label" data-i18n="labelTheme">Apparence</span>
+            <div class="settings-options">
+              <button type="button" class="setting-opt-btn active" data-theme="dark" data-i18n="themeDark">Noir</button>
+              <button type="button" class="setting-opt-btn" data-theme="light" data-i18n="themeLight">Blanc</button>
+            </div>
+          </div>
+          <div class="settings-group">
+            <span class="settings-label" data-i18n="labelLang">Langue</span>
+            <div class="settings-options">
+              <button type="button" class="setting-opt-btn active" data-lang="fr">FR</button>
+              <button type="button" class="setting-opt-btn" data-lang="en">EN</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+  
+    </nav>
+  </header>
+
+  
+    <!-- SECTION D'ACCUEIL -->
+<section class="hero">
+  <video class="hero-bg-video" autoplay muted loop playsinline>
+    <source src="hero-parfum.mp4" type="video/mp4">
+  </video>
+
+  <!-- ici reste ton code actuel (le div, le titre h1, le bouton...) -->
+    <h1>Explorez l'art des <span>parfums</span></h1>
+    <p>Le repaire des passionnés : découvrez des fragrances, testez votre nez avec nos jeux olfactifs et échangez en direct.</p>
+    <a href="jeux.html" class="btn-primary">Lancer un jeu olfactif</a>
+  </section>
+  
+  <!-- SECTION APERÇU BOUTIQUE (4 NOUVEAUTÉS) -->
+  <section id="catalogue" class="catalogue-section">
+    <h2 class="section-title">Catalogue — <span>Nouveautés</span></h2>
+    <p class="section-subtitle">Découvrez nos dernières créations : parfums, brumes, huiles et crèmes.</p>
+
+    <!-- Grille qui n'affichera que 4 produits -->
+    <div id="featuredGrid" class="parfum-grid"></div>
+
+    <div style="text-align: center; margin-top: 40px;">
+      <a href="catalogue.html" class="btn-primary">Voir tout le catalogue</a>
+    </div>
+  </section>
+
+  <!-- APERÇU L'ARÈNE OLFACTIVE -->
+  <section id="jeu" class="game-section">
+    <h2 class="section-title">L'Arène <span>Olfactive</span></h2>
+    <p class="section-subtitle">4 défis pour tester votre nez et débloquer le code promo <strong>NEZ10 (-10%)</strong>.</p>
+
+    <div class="games-preview-grid">
+      <a href="jeux.html" class="game-preview-card">
+        <span class="game-badge">Expert</span>
+        <h3>La Pyramide Aveugle</h3>
+        <p>Devinez le parfum en partant uniquement de ses notes de fond.</p>
+      </a>
+
+      <a href="jeux.html" class="game-preview-card">
+        <span class="game-badge">Chrono 15s</span>
+        <h3>L'Intrus Olfactif</h3>
+        <p>Repérez la fausse note avant la fin du compte à rebours.</p>
+      </a>
+
+      <a href="jeux.html" class="game-preview-card">
+        <span class="game-badge">3 Vies</span>
+        <h3>Duel des Maisons</h3>
+        <p>Enchaînez les bonnes réponses et battez votre record de série.</p>
+      </a>
+
+      <a href="jeux.html" class="game-preview-card">
+        <span class="game-badge">Quotidien</span>
+        <h3>Le Nez du Jour</h3>
+        <p>Trouvez le parfum mystère en 5 essais grâce aux indices.</p>
+      </a>
+    </div>
+
+    <div style="text-align: center; margin-top: 36px;">
+      <a href="jeux.html" class="btn-primary">Entrer dans l'Arène</a>
+    </div>
+  </section>
+
+  <!-- SECTION MOOD BOARD -->
+  <section id="univers" class="moodboard-section">
+    <h2 class="section-title">L'Univers <span>Art-Parfumerie</span></h2>
+    <p class="section-subtitle">Nos flacons signatures et notre palette olfactive.</p>
+   <div class="moodboard-carousel">
+  <div class="carousel-card">
+    <img src= "Nada Wink.jpg" alt="Nada Wink — Floral">
+    <div class="carousel-info">
+      <strong>Floral</strong>
+      <span>Nada Wink</span>
+    </div>
+  </div>
+  <div class="carousel-card">
+    <img src="Falak Perfume by Nusuk.jpg" alt="Falak — Gourmand">
+    <div class="carousel-info">
+      <strong>Gourmand</strong>
+      <span>Falak</span>
+    </div>
+  </div>
+  <div class="carousel-card">
+    <img src="Cinder.jpg" alt="Cinder — Ambré">
+    <div class="carousel-info">
+      <strong>Ambré</strong>
+      <span>Cinder</span>
+    </div>
+  </div>
+  <div class="carousel-card">
+    <img src="freeze.jpg" alt="Freeze — Frais">
+    <div class="carousel-info">
+      <strong>Frais</strong>
+      <span>Freeze</span>
+    </div>
+  </div>
+</div>
+  </section>
+
+  <!-- SECTION CHAT / CONSEILLER OLFACTIF -->
+  <section id="chat" class="chat-section">
+    <h2 class="section-title">Le Salon <span>Olfactif</span></h2>
+    <p class="section-subtitle">Une question sur une fragrance, un conseil ou une commande ? Échangez en direct.</p>
+
+    <div class="chat-box">
+      <div id="chatMessages" class="chat-messages">
+        <div class="chat-msg bot">
+          Bienvenue chez <strong>Art-Parfumerie</strong> ! Posez-moi une question sur nos parfums (gourmands, boisés, frais), le code promo ou la livraison.
+        </div>
+      </div>
+
+      <div class="chat-quick-btns">
+        <button type="button" class="filter-btn" data-chat="Je cherche un parfum gourmand">Parfum gourmand</button>
+        <button type="button" class="filter-btn" data-chat="Comment avoir une réduction ?">Code promo</button>
+        <button type="button" class="filter-btn" data-chat="Comment commander ?">Commander</button>
+      </div>
+
+      <form id="chatForm" class="chat-form">
+        <input type="text" id="chatInput" placeholder="Écrivez votre message..." required>
+        <button type="submit" class="btn-primary" style="border:none; cursor:pointer;">Envoyer</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- PIED DE PAGE (FOOTER) -->
+  <footer id="apropos" class="footer">
+    <div class="footer-glow"></div>
+
+    <div class="footer-container">
+      <!-- Colonne 1 : Marque + Logo -->
+      <div class="footer-col footer-brand">
+        <img src="logo.png" alt="Logo Art-Parfumerie" class="footer-logo">
+        <p>L'univers des parfumophiles. Explorez nos accords signatures, testez votre nez et partagez votre passion.</p>
+        <div class="footer-socials">
+          <a href="#" aria-label="Instagram">Instagram</a>
+          <a href="#" aria-label="TikTok">TikTok</a>
+          <a href="#" aria-label="Pinterest">Pinterest</a>
+        </div>
+      </div>
+
+      <!-- Colonne 2 : Navigation -->
+      <div class="footer-col">
+        <h4>Explorer</h4>
+        <ul>
+          <li><a href="catalogue.html">Catalogue olfactif</a></li>
+          <li><a href="#univers">Notre univers</a></li>
+          <li><a href="jeux.html">Jeux & Défis</a></li>
+          <li><a href="#classement">Classement</a></li>
+        </ul>
+      </div>
+
+      <!-- Colonne 3 : Informations -->
+      <div class="footer-col">
+        <h4>Maison</h4>
+        <ul>
+          <li><a href="#apropos">À propos</a></li>
+          <li><a href="#">Contact</a></li>
+          <li><a href="#">Mentions légales</a></li>
+          <li><a href="#">Confidentialité</a></li>
+        </ul>
+      </div>
+
+      <!-- Colonne 4 : Newsletter -->
+      <div class="footer-col footer-newsletter">
+        <h4>La Lettre Olfactive</h4>
+        <p>Recevez nos découvertes et les prochains défis en avant-première.</p>
+        <form class="newsletter-form" onsubmit="event.preventDefault(); alert('Merci pour votre inscription !');">
+          <input type="email" placeholder="Votre email..." required>
+          <button type="submit">→</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p>&copy; 2026 Art-Parfumerie — Tous droits réservés.</p>
+      <p class="footer-location">Abidjan, Côte d'Ivoire</p>
+    </div>
+  </footer>
+
+   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <script src="script.js"></script>
+</body>
+</html>

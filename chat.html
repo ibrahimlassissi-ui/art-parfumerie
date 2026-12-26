@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Salon & Communauté — Art-Parfumerie</title>
+  <link rel="stylesheet" href="Style.css">
+  <style>
+    .hub-container {
+      max-width: 1200px;
+      margin: 120px auto 60px auto;
+      padding: 0 20px;
+    }
+
+    .hub-header {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+
+    .hub-header h1 {
+      font-size: clamp(2rem, 4vw, 2.8rem);
+      margin-bottom: 10px;
+    }
+
+    .hub-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .hub-card {
+      background: rgba(167, 139, 250, 0.14);
+      border: 1px solid rgba(167, 139, 250, 0.35);
+      border-radius: 20px;
+      padding: 24px;
+      backdrop-filter: blur(10px);
+    }
+
+    .hub-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(167, 139, 250, 0.25);
+    }
+
+    .hub-card-header h2 {
+      font-size: 1.3rem;
+      margin: 0;
+    }
+
+    .subscriber-badge {
+      font-size: 0.85rem;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(167, 139, 250, 0.3);
+      border: 1px solid rgba(167, 139, 250, 0.6);
+      font-weight: 500;
+    }
+
+    .chat-box, .channel-feed {
+      height: 330px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-right: 6px;
+    }
+
+    .chat-msg {
+      padding: 10px 14px;
+      border-radius: 14px;
+      max-width: 85%;
+      font-size: 0.94rem;
+      line-height: 1.4;
+    }
+
+    .chat-msg.bot {
+      background: rgba(255, 255, 255, 0.88);
+      color: #111827;
+      align-self: flex-start;
+    }
+
+    .chat-msg.user {
+      background: #a78bfa;
+      color: #ffffff;
+      align-self: flex-end;
+    }
+
+    .chat-msg.admin-msg {
+      background: #f5f3ff;
+      color: #4c1d95;
+      border: 1.5px solid #a78bfa;
+      align-self: flex-start;
+      max-width: 92%;
+    }
+
+    .msg-author {
+      font-size: 0.75rem;
+      font-weight: 700;
+      margin-bottom: 3px;
+      opacity: 0.8;
+    }
+
+    .quick-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .quick-tags button {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(167, 139, 250, 0.5);
+      background: transparent;
+      color: inherit;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .hub-input-row, .join-form {
+      display: flex;
+      gap: 8px;
+    }
+
+    .hub-input-row input, .join-form input {
+      flex: 1;
+      padding: 10px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(167, 139, 250, 0.45);
+      background: rgba(255, 255, 255, 0.92);
+      color: #111827;
+      outline: none;
+    }
+
+    .hub-btn {
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: none;
+      background: #a78bfa;
+      color: #ffffff;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .hub-btn:hover { background: #8b5cf6; }
+
+    .post-item {
+      background: rgba(255, 255, 255, 0.92);
+      color: #111827;
+      border-radius: 14px;
+      padding: 12px 14px;
+      border-left: 4px solid #a78bfa;
+    }
+
+    .post-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+      font-size: 0.78rem;
+      color: #6b7280;
+    }
+
+    .post-cat {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #ede9fe;
+      color: #5b21b6;
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 0.7rem;
+    }
+
+    .post-item h3 { margin: 2px 0 4px 0; font-size: 1rem; }
+    .post-item p { margin: 0; font-size: 0.9rem; line-height: 1.4; }
+
+    .channel-status {
+      font-size: 0.85rem;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      margin-bottom: 10px;
+      display: none;
+    }
+
+    .member-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      margin-bottom: 8px;
+      opacity: 0.85;
+    }
+
+    .member-bar button {
+      background: none;
+      border: none;
+      color: #a78bfa;
+      cursor: pointer;
+      text-decoration: underline;
+      font-size: 0.8rem;
+    }
+
+    @media (max-width: 768px) {
+      .hub-container { margin-top: 150px; }
+      .hub-grid { grid-template-columns: 1fr; }
+      .join-form { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="navbar">
+   <a href="index.html" class="back-home-btn" aria-label="Retour à l'accueil" title="Retour à l'accueil">
+  ←
+</a>
+    <nav class="nav-links">
+      <a href="index.html">Accueil</a>
+      <a href="catalogue.html">Catalogue</a>
+      <a href="jeux.html">Jeu</a>
+      <a href="chat.html" class="active">Chat</a>
+    <a href="catalogue.html#panier" class="nav-cart-btn" aria-label="Panier">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <path d="M16 10a4 4 0 0 1-8 0"></path>
+        </svg>
+      </a>
+    </nav>
+  </header>
+
+  <main class="hub-container">
+    <div class="hub-header">
+      <h1>Le Salon & la <span>Communauté</span></h1>
+      <p>Posez vos questions au support ou échangez librement avec les membres dans la chaîne Art-Parfumerie.</p>
+    </div>
+
+    <div class="hub-grid">
+      <!-- BLOC 1 : CHAT SUPPORT & QUESTIONS -->
+      <section class="hub-card">
+        <div class="hub-card-header">
+          <h2>💬 Support & Questions</h2>
+          <span class="subscriber-badge">En ligne</span>
+        </div>
+
+        <div class="chat-box" id="supportChatBox">
+          <div class="chat-msg bot">
+            Bienvenue chez <strong>Art-Parfumerie</strong> ! Posez-moi une question, demandez une recommandation ou faites-nous part d'une réclamation.
+          </div>
+        </div>
+
+        <div class="quick-tags">
+          <button type="button" onclick="sendQuickMsg('Je veux une recommandation de parfum')">Recommandation</button>
+          <button type="button" onclick="sendQuickMsg('J\'ai une question sur la livraison')">Livraison</button>
+          <button type="button" onclick="sendQuickMsg('Je souhaite faire une réclamation')">Réclamation</button>
+        </div>
+
+        <form class="hub-input-row" onsubmit="handleSupportSend(event)">
+          <input type="text" id="supportInput" placeholder="Écrivez votre message..." required>
+          <button type="submit" class="hub-btn">Envoyer</button>
+        </form>
+      </section>
+
+      <!-- BLOC 2 : CHAÎNE COMMUNAUTAIRE INTERACTIVE -->
+      <section class="hub-card">
+        <div class="hub-card-header">
+          <h2>📢 Chaîne Art-Parfumerie</h2>
+          <span class="subscriber-badge" id="subCount">0 abonné</span>
+        </div>
+
+        <!-- Annonces + Messages en direct -->
+        <div class="channel-feed" id="channelFeed">
+          <div class="post-item"><p>Chargement de la communauté...</p></div>
+        </div>
+
+        <div class="channel-status" id="closedBanner">
+          🔒 La discussion est temporairement fermée par l'administrateur. Les annonces restent accessibles.
+        </div>
+
+        <!-- Étape 1 : Connexion / Inscription -->
+        <div id="joinBox">
+          <form class="join-form" onsubmit="joinOrLogin(event)">
+            <input type="text" id="subPseudo" placeholder="Votre pseudo" required>
+            <input type="text" id="subContact" placeholder="Téléphone ou Email" required>
+            <button type="submit" class="hub-btn">Entrer</button>
+          </form>
+          <p id="joinFeedback" style="font-size: 0.82rem; margin: 8px 0 0 0;"></p>
+        </div>
+
+        <!-- Étape 2 : Envoi de messages (visible une fois connecté) -->
+        <div id="chatBoxArea" style="display: none;">
+          <div class="member-bar">
+            <span>Connecté en tant que <strong id="currentPseudo"></strong></span>
+            <button type="button" onclick="logoutMember()">Changer</button>
+          </div>
+          <form class="hub-input-row" onsubmit="sendChannelMessage(event)">
+            <input type="text" id="channelMsgInput" placeholder="Discuter avec la communauté..." required>
+            <button type="submit" class="hub-btn">Envoyer</button>
+          </form>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="script.js"></script>
+  <script>
+    function getClient() {
+      return window.supabaseClient || (typeof supabaseClient !== 'undefined' ? supabaseClient : null);
+    }
+
+    // --- BLOC SUPPORT ---
+    function addChatMsg(text, sender) {
+      const box = document.getElementById('supportChatBox');
+      const div = document.createElement('div');
+      div.className = 'chat-msg ' + sender;
+      div.textContent = text;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function sendQuickMsg(text) {
+      document.getElementById('supportInput').value = text;
+      handleSupportSend(new Event('submit'));
+    }
+
+    function handleSupportSend(e) {
+      e.preventDefault();
+      const input = document.getElementById('supportInput');
+      const msg = input.value.trim();
+      if (!msg) return;
+      addChatMsg(msg, 'user');
+      input.value = '';
+
+      setTimeout(() => {
+        const lower = msg.toLowerCase();
+        let reply = "Merci pour votre message ! Un conseiller Art-Parfumerie vous répondra très vite.";
+        if (lower.includes('recommandation')) {
+          reply = "Pour un sillage gourmand et chic, découvrez Eclaire ou Khamrah Qahwa dans notre catalogue !";
+        } else if (lower.includes('livraison')) {
+          reply = "Nous livrons rapidement à Abidjan et en intérieur. Indiquez-nous votre commune pour le tarif exact.";
+        } else if (lower.includes('réclamation') || lower.includes('reclamation')) {
+          reply = "Désolé pour ce désagrément. Laissez-nous votre numéro de commande et votre contact pour un suivi prioritaire.";
+        }
+        addChatMsg(reply, 'bot');
+      }, 450);
+    }
+
+    // --- BLOC COMMUNAUTÉ ---
+    let channelIsOpen = true;
+
+    function updateMemberUI() {
+      const savedPseudo = localStorage.getItem('ap_member_pseudo');
+      const joinBox = document.getElementById('joinBox');
+      const chatArea = document.getElementById('chatBoxArea');
+      const closedBanner = document.getElementById('closedBanner');
+
+      if (!channelIsOpen) {
+        closedBanner.style.display = 'block';
+        joinBox.style.display = 'none';
+        chatArea.style.display = 'none';
+        return;
+      }
+
+      closedBanner.style.display = 'none';
+      if (savedPseudo) {
+        document.getElementById('currentPseudo').textContent = savedPseudo;
+        joinBox.style.display = 'none';
+        chatArea.style.display = 'block';
+      } else {
+        joinBox.style.display = 'block';
+        chatArea.style.display = 'none';
+      }
+    }
+
+    function logoutMember() {
+      localStorage.removeItem('ap_member_pseudo');
+      localStorage.removeItem('ap_member_contact');
+      updateMemberUI();
+    }
+
+    async function loadChannelData() {
+      const client = getClient();
+      if (!client) return;
+
+      // 1. Statut ouvert/fermé
+      const { data: settings } = await client
+        .from('channel_settings')
+        .select('is_open')
+        .eq('id', 1)
+        .single();
+      channelIsOpen = settings ? settings.is_open : true;
+      updateMemberUI();
+
+      // 2. Nombre d'abonnés
+      const { count } = await client
+        .from('channel_subscribers')
+        .select('*', { count: 'exact', head: true });
+      const total = count || 0;
+      document.getElementById('subCount').textContent = total + (total > 1 ? ' abonnés' : ' abonné');
+
+      // 3. Annonces admin + Messages membres
+      const [{ data: posts }, { data: messages }] = await Promise.all([
+        client.from('channel_posts').select('*').order('is_pinned', { ascending: false }).order('created_at', { ascending: false }),
+        client.from('channel_messages').select('*').order('created_at', { ascending: true })
+      ]);
+
+      const feed = document.getElementById('channelFeed');
+      const myPseudo = localStorage.getItem('ap_member_pseudo');
+      let html = '';
+
+      if (posts && posts.length > 0) {
+        html += posts.map(p => `
+          <article class="post-item">
+            <div class="post-meta">
+              <span class="post-cat">${p.is_pinned ? '📌 ' : ''}${p.category || 'annonce'}</span>
+              <span>${new Date(p.created_at).toLocaleDateString('fr-FR')}</span>
+            </div>
+            <h3>${p.title}</h3>
+            <p>${p.content}</p>
+          </article>
+        `).join('');
+      }
+
+      if (messages && messages.length > 0) {
+        html += messages.map(m => {
+          const isMe = myPseudo && m.pseudo === myPseudo && !m.is_admin;
+          const cls = m.is_admin ? 'admin-msg' : (isMe ? 'user' : 'bot');
+          const author = m.is_admin ? '👑 Admin' : m.pseudo;
+          return `
+            <div class="chat-msg ${cls}">
+              <div class="msg-author">${author}</div>
+              <div>${m.message}</div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      if (!html) {
+        html = '<div class="post-item"><p>Bienvenue ! Entrez votre pseudo ci-dessous pour lancer la discussion.</p></div>';
+      }
+
+      feed.innerHTML = html;
+      feed.scrollTop = feed.scrollHeight;
+    }
+
+    async function joinOrLogin(e) {
+      e.preventDefault();
+      const client = getClient();
+      const feedback = document.getElementById('joinFeedback');
+      const pseudo = document.getElementById('subPseudo').value.trim();
+      const contact = document.getElementById('subContact').value.trim();
+      if (!client || !pseudo || !contact) return;
+
+      // Vérifie si le contact existe déjà
+      const { data: existing } = await client
+        .from('channel_subscribers')
+        .select('pseudo')
+        .eq('contact', contact)
+        .maybeSingle();
+
+      if (existing) {
+        localStorage.setItem('ap_member_pseudo', existing.pseudo);
+        localStorage.setItem('ap_member_contact', contact);
+        feedback.textContent = "Bon retour parmi nous, " + existing.pseudo + " !";
+        feedback.style.color = "#10b981";
+        updateMemberUI();
+        loadChannelData();
+        return;
+      }
+
+      // Sinon inscription
+      const { error } = await client
+        .from('channel_subscribers')
+        .insert([{ pseudo, contact }]);
+
+      if (error) {
+        feedback.textContent = "Erreur lors de l'inscription : " + error.message;
+        feedback.style.color = "#ef4444";
+        return;
+      }
+
+      localStorage.setItem('ap_member_pseudo', pseudo);
+      localStorage.setItem('ap_member_contact', contact);
+      feedback.textContent = "";
+      updateMemberUI();
+      loadChannelData();
+    }
+
+    async function sendChannelMessage(e) {
+      e.preventDefault();
+      const client = getClient();
+      const input = document.getElementById('channelMsgInput');
+      const msg = input.value.trim();
+      const pseudo = localStorage.getItem('ap_member_pseudo');
+      if (!client || !msg || !pseudo) return;
+
+      const { error } = await client
+        .from('channel_messages')
+        .insert([{ pseudo, message: msg, is_admin: false }]);
+
+      if (!error) {
+        input.value = '';
+        loadChannelData();
+      }
+    }
+
+ document.addEventListener('DOMContentLoaded', () => {
+      loadChannelData();
+
+      const client = getClient();
+      if (!client) return;
+
+      // Écoute instantanée des nouveaux messages, annonces et ouverture/fermeture
+      client
+        .channel('art-parfumerie-live')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'channel_messages' }, () => loadChannelData())
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'channel_posts' }, () => loadChannelData())
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'channel_settings' }, () => loadChannelData())
+        .subscribe();
+    });
+
+  </script>
+</body>
+</html>

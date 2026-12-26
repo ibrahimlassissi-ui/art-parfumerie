@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Catalogue — Art-Parfumerie</title>
+  <link rel="stylesheet" href="Style.css">
+</head>
+<body>
+
+  <!-- BARRE UNIQUE ULTRA-ÉPURÉE SPÉCIALE CATALOGUE -->
+  <header class="navbar cat-single-bar">
+    <!-- Flèche retour sans texte ni bordure -->
+    <a href="index.html" class="cat-icon-btn" title="Retour à l'accueil" aria-label="Retour">←</a>
+
+    <!-- Icône Filtre sans texte ni bordure -->
+    <button type="button" id="openFilterBtn" class="cat-icon-btn" title="Filtres" aria-label="Filtres">☰</button>
+
+    <!-- Barre de recherche au milieu -->
+    <div class="cat-mini-search">
+      <input type="text" id="catSearchInput" placeholder="Rechercher un parfum...">
+    </div>
+     
+    <!-- Petit panier SVG qui ouvre bien le tiroir dans catalogue.html -->
+    <button type="button" id="cartToggleBtn" class="cat-icon-btn" title="Panier" aria-label="Panier">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+        <line x1="3" y1="6" x2="21" y2="6"></line>
+        <path d="M16 10a4 4 0 0 1-8 0"></path>
+      </svg>
+    </button>
+
+
+  </header>
+
+  <!-- SECTION BOUTIQUE COMPLÈTE -->
+  <section class="catalogue-section cat-page-clean" style="padding-top: 72px;">
+  
+    
+
+    <div class="cat-heading">
+      <h2 class="section-title" style="margin-bottom:4px;">Catalogue</h2>
+      <p id="activeFilterLabel" class="section-subtitle" style="margin:0;">Tous les produits</p>
+    </div>
+
+    <!-- Panneau Filtre (tiroir gauche avec sous-menu de marques à côté) -->
+    <div id="filterOverlay" class="filter-overlay"></div>
+    <aside id="filterDrawer" class="filter-drawer">
+      <div class="filter-drawer-head">
+        <h3>Filtres</h3>
+        <button type="button" id="closeFilterBtn" class="close-filter-btn">✕</button>
+      </div>
+
+      <div class="filter-drawer-body">
+        <!-- Colonne gauche : Catégories principales -->
+        <ul class="filter-main-list">
+          <li><button type="button" class="f-main-btn active" data-mode="all">Tous les produits</button></li>
+          <li><button type="button" class="f-main-btn" data-mode="new">Nouveautés</button></li>
+          <li><button type="button" class="f-main-btn has-sub" data-cat="parfum">Parfums <span>›</span></button></li>
+          <li><button type="button" class="f-main-btn has-sub" data-cat="brume">Brumes <span>›</span></button></li>
+          <li><button type="button" class="f-main-btn has-sub" data-cat="huile">Huiles <span>›</span></button></li>
+          <li><button type="button" class="f-main-btn has-sub" data-cat="creme">Crèmes <span>›</span></button></li>
+        </ul>
+
+        <!-- Panneau décalé à côté : Marques de la catégorie cliquée -->
+        <div id="filterSubPanel" class="filter-sub-panel">
+          <div class="filter-sub-title" id="filterSubTitle">Marques</div>
+          <ul id="filterBrandList" class="filter-sub-list"></ul>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Grille produits (2 par ligne mobile / 4 par ligne PC) -->
+    <div id="parfumGrid" class="parfum-grid cat-grid-clean"></div>
+
+    <!-- Pagination en bas (8 produits par page) -->
+    <div id="paginationBar" class="pagination-bar"></div>
+  </section>
+
+  <!-- TIROIR DU PANIER -->
+  <aside id="cartDrawer" class="cart-drawer">
+    <div class="cart-header">
+      <h3>Votre Panier</h3>
+      <button id="closeCartBtn" class="close-cart-btn">✕</button>
+    </div>
+    <div id="cartItems" class="cart-items">
+      <p class="empty-cart">Votre panier est vide.</p>
+    </div>
+   
+    <div class="cart-footer">
+      <!-- Champ Code Promo -->
+      <div class="promo-row">
+        <input type="text" id="promoInput" placeholder="Code promo (ex: NEZ10)">
+        <button id="applyPromoBtn" type="button" class="promo-apply-btn">Appliquer</button>
+      </div>
+      <p id="promoMsg" class="promo-msg"></p>
+
+      <!-- Informations Client & Livraison -->
+      <div class="checkout-info">
+        <h4>Informations de livraison</h4>
+        <input type="text" id="custName" placeholder="Nom complet *" required>
+        <input type="tel" id="custPhone" placeholder="Téléphone / WhatsApp *" required>
+        <input type="email" id="custEmail" placeholder="Email (pour nos promos)">
+       <select id="custZone">
+  <option value="Abidjan - Cocody">Abidjan - Cocody (1 500 FCFA)</option>
+  <option value="Abidjan - Yopougon">Abidjan - Yopougon (1 500 FCFA)</option>
+  <option value="Abidjan - Marcory / Zone 4">Abidjan - Marcory / Zone 4 (1 500 FCFA)</option>
+  <option value="Abidjan - Plateau / Treichville">Abidjan - Plateau / Treichville (1 500 FCFA)</option>
+  <option value="Abidjan - Koumassi / Port-Bouët">Abidjan - Koumassi / Port-Bouët (2000 FCFA)</option>
+  <option value="Abidjan - Abobo / Adjamé">Abidjan - Abobo / Adjamé (1 500 FCFA)</option>
+  <option value="Abidjan - Bingerville">Abidjan - Bingerville (2000 FCFA)</option>
+  <option value="Intérieur du pays (Gagnoa, Bouaké, etc.)">Intérieur du pays (2 500 FCFA)</option>
+  
+</select>
+        <input type="text" id="custAddress" placeholder="Commune / Quartier / Repère exact *" required>
+        <label class="save-info-label">
+          <input type="checkbox" id="custNewsletter" checked>
+          Recevoir nos offres et codes promo par email
+        </label>
+      </div>
+
+      <!-- Choix du mode de paiement -->
+      <div class="payment-choice">
+        <h4>Mode de paiement</h4>
+        <div class="payment-options">
+          <button type="button" class="pay-opt-btn active" data-pay="cod">💵 À la livraison (WhatsApp)</button>
+          <button type="button" class="pay-opt-btn" data-pay="wave">🌊 Payer avec Wave</button>
+        </div>
+
+        <div id="waveBox" class="wave-box" style="display:none;">
+          <p>Envoyez <strong id="waveAmount">0 FCFA</strong> au numéro Wave :</p>
+          <div class="wave-number-row">
+            <strong id="waveNumber">05 55 26 91 61</strong>
+            <button type="button" id="copyWaveBtn" class="copy-wave-btn">Copier</button>
+          </div>
+          <a href="https://pay.wave.com/m/M_ci__o7mRr9v0AQu/c/ci" target="_blank" class="wave-link-btn">Ouvrir Wave pour payer →</a>
+          <input type="text" id="waveRef" placeholder="Référence ou nom Wave (optionnel)">
+        </div>
+      </div>
+
+      <div class="cart-total-row">
+        <span>Total</span>
+        <strong id="cartTotal">0 FCFA</strong>
+      </div>
+      <button id="whatsappCheckoutBtn" class="checkout-btn" type="button">
+        Commander sur WhatsApp
+      </button>
+    </div>
+  </aside>
+  <div id="cartOverlay" class="cart-overlay"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="script.js"></script>
+
+<script>
+  (function () {
+    const BRANDS = ["Lattafa", "Ahmed Al Maghribi", "Paris Corner", "French Avenue", "Autres"];
+    const ITEMS_PER_PAGE = 8;
+
+    const filterDrawer = document.getElementById("filterDrawer");
+    const filterOverlay = document.getElementById("filterOverlay");
+    const openFilterBtn = document.getElementById("openFilterBtn");
+    const closeFilterBtn = document.getElementById("closeFilterBtn");
+    const subPanel = document.getElementById("filterSubPanel");
+    const subTitle = document.getElementById("filterSubTitle");
+    const brandList = document.getElementById("filterBrandList");
+    const searchInput = document.getElementById("catSearchInput");
+    const activeLabel = document.getElementById("activeFilterLabel");
+    const paginationBar = document.getElementById("paginationBar");
+    const grid = document.getElementById("parfumGrid");
+
+    let currentPage = 1;
+    let currentCategory = "all";
+    let currentBrand = "all";
+    let currentMode = "all"; // "all" | "new"
+
+    function openDrawer() {
+      filterDrawer.classList.add("open");
+      filterOverlay.classList.add("open");
+    }
+    function closeDrawer() {
+      filterDrawer.classList.remove("open");
+      filterOverlay.classList.remove("open");
+    }
+
+    openFilterBtn.addEventListener("click", () => {
+      filterDrawer.classList.contains("open") ? closeDrawer() : openDrawer();
+    });
+    closeFilterBtn.addEventListener("click", closeDrawer);
+    filterOverlay.addEventListener("click", closeDrawer);
+
+    // Synchronise le petit compteur panier
+    setInterval(() => {
+      const mainCount = document.getElementById("cartCount");
+      const miniCount = document.getElementById("catMiniCartCount");
+      if (mainCount && miniCount) miniCount.textContent = mainCount.textContent;
+    }, 400);
+
+    // Gestion des boutons principaux du filtre
+    document.querySelectorAll(".f-main-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".f-main-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+
+        const mode = btn.dataset.mode;
+        const cat = btn.dataset.cat;
+
+        if (mode === "all") {
+          currentMode = "all";
+          currentCategory = "all";
+          currentBrand = "all";
+          subPanel.classList.remove("open");
+          activeLabel.textContent = "Tous les produits";
+          currentPage = 1;
+          applyFilterAndPaginate();
+          closeDrawer();
+        } else if (mode === "new") {
+          currentMode = "new";
+          currentCategory = "all";
+          currentBrand = "all";
+          subPanel.classList.remove("open");
+          activeLabel.textContent = "Nouveautés";
+          currentPage = 1;
+          applyFilterAndPaginate();
+          closeDrawer();
+        } else if (cat) {
+          currentMode = "cat";
+          currentCategory = cat;
+          subTitle.textContent = btn.textContent.replace("›", "").trim();
+          brandList.innerHTML = "";
+
+          // Option "Toutes les marques"
+          const allLi = document.createElement("li");
+          allLi.innerHTML = `<button type="button" class="f-sub-btn" data-brand="all">Toutes les marques</button>`;
+          brandList.appendChild(allLi);
+
+          BRANDS.forEach((brand) => {
+            const li = document.createElement("li");
+            li.innerHTML = `<button type="button" class="f-sub-btn" data-brand="${brand}">${brand}</button>`;
+            brandList.appendChild(li);
+          });
+
+          subPanel.classList.add("open");
+
+          brandList.querySelectorAll(".f-sub-btn").forEach((bBtn) => {
+            bBtn.addEventListener("click", () => {
+              currentBrand = bBtn.dataset.brand;
+              activeLabel.textContent = `${subTitle.textContent} — ${currentBrand === "all" ? "Toutes les marques" : currentBrand}`;
+              currentPage = 1;
+              applyFilterAndPaginate();
+              closeDrawer();
+            });
+          });
+        }
+      });
+    });
+
+    searchInput.addEventListener("input", () => {
+      currentPage = 1;
+      applyFilterAndPaginate();
+    });
+
+    function applyFilterAndPaginate() {
+      const cards = Array.from(grid.children);
+      if (!cards.length) return;
+
+      const query = (searchInput.value || "").toLowerCase().trim();
+      const knownBrands = ["lattafa", "ahmed al maghribi", "paris corner", "french avenue"];
+
+      let matched = cards.filter((card) => {
+        const text = card.textContent.toLowerCase();
+        const catAttr = (card.dataset.category || "").toLowerCase();
+
+        // Filtre recherche
+        if (query && !text.includes(query)) return false;
+
+        // Filtre catégorie
+        if (currentMode === "cat" && currentCategory !== "all") {
+          const matchesCat = catAttr.includes(currentCategory) || text.includes(currentCategory);
+          if (!matchesCat) return false;
+        }
+
+        // Filtre marque
+        if (currentMode === "cat" && currentBrand !== "all") {
+          if (currentBrand === "Autres") {
+            const hasKnown = knownBrands.some((kb) => text.includes(kb));
+            if (hasKnown) return false;
+          } else {
+            if (!text.includes(currentBrand.toLowerCase())) return false;
+          }
+        }
+
+        return true;
+      });
+
+      // Mode Nouveautés : affiche les 8 derniers produits
+      if (currentMode === "new") {
+        matched = matched.slice(-ITEMS_PER_PAGE).reverse();
+      }
+
+      const totalPages = Math.max(1, Math.ceil(matched.length / ITEMS_PER_PAGE));
+      if (currentPage > totalPages) currentPage = totalPages;
+
+      const start = (currentPage - 1) * ITEMS_PER_PAGE;
+      const pageItems = matched.slice(start, start + ITEMS_PER_PAGE);
+
+      // Masque tout puis affiche seulement les 8 de la page
+      cards.forEach((c) => (c.style.display = "none"));
+      pageItems.forEach((c) => (c.style.display = ""));
+
+      // Affiche la pagination
+      paginationBar.innerHTML = "";
+      if (totalPages > 1) {
+        const prev = document.createElement("button");
+        prev.className = "page-btn";
+        prev.textContent = "‹";
+        prev.disabled = currentPage === 1;
+        prev.onclick = () => { currentPage--; applyFilterAndPaginate(); window.scrollTo({ top: 0, behavior: "smooth" }); };
+        paginationBar.appendChild(prev);
+
+        for (let i = 1; i <= totalPages; i++) {
+          const pBtn = document.createElement("button");
+          pBtn.className = "page-btn" + (i === currentPage ? " active" : "");
+          pBtn.textContent = i;
+          pBtn.onclick = () => { currentPage = i; applyFilterAndPaginate(); window.scrollTo({ top: 0, behavior: "smooth" }); };
+          paginationBar.appendChild(pBtn);
+        }
+
+        const next = document.createElement("button");
+        next.className = "page-btn";
+        next.textContent = "›";
+        next.disabled = currentPage === totalPages;
+        next.onclick = () => { currentPage++; applyFilterAndPaginate(); window.scrollTo({ top: 0, behavior: "smooth" }); };
+        paginationBar.appendChild(next);
+      }
+    }
+
+    // Lance automatiquement dès que script.js a fini de charger les parfums depuis Supabase
+    const observer = new MutationObserver(() => {
+      if (grid.children.length > 0) applyFilterAndPaginate();
+    });
+    observer.observe(grid, { childList: true });
+    setTimeout(applyFilterAndPaginate, 600);
+  })();
+</script>
+
+
+</body>
+</html>

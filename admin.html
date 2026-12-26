@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin — Art-Parfumerie</title>
+  <link rel="stylesheet" href="Style.css">
+</head>
+<body>
+
+  <!-- ÉCRAN DE CONNEXION (CODE PIN) -->
+  <div id="adminLogin" class="admin-login-screen">
+    <div class="admin-login-card">
+      <img src="logo.png" alt="Logo Art-Parfumerie" class="logo-img" style="margin-bottom: 12px;">
+      <h2>Espace <span>Administrateur</span></h2>
+      <p>Entrez votre code PIN pour accéder au tableau de bord.</p>
+      <form id="adminLoginForm">
+        <input type="password" id="adminPinInput" placeholder="Code PIN" required>
+        <button type="submit" class="btn-primary" style="width:100%; border:none; cursor:pointer;">Déverrouiller</button>
+      </form>
+      <p id="adminPinError" class="admin-error"></p>
+      <a href="index.html" class="admin-back-link">← Retour au site</a>
+    </div>
+  </div>
+
+  <!-- TABLEAU DE BORD ADMIN -->
+  <div id="adminDashboard" style="display:none;">
+    <header class="navbar">
+      <div class="logo">
+        <a href="index.html">
+          <img src="logo.png" alt="Logo Art-Parfumerie" class="logo-img">
+        </a>
+      </div>
+      <nav class="nav-links">
+        <a href="index.html">Accueil</a>
+        <a href="catalogue.html">Catalogue</a>
+        <a href="jeux.html">Jeux</a>
+        <button type="button" id="adminLogoutBtn" class="nav-cart-btn">Verrouiller</button>
+      </nav>
+    </header>
+
+    <main class="admin-container">
+      <div class="admin-header">
+        <div>
+          <h1 class="section-title" style="text-align:left;">Tableau de bord <span>Art-Parfumerie</span></h1>
+          <p class="section-subtitle" style="text-align:left; margin-bottom:0;">Commandes, flux de ventes mensuels et calcul de marges.</p>
+        </div>
+        <button type="button" id="refreshOrdersBtn" class="filter-btn active">↻ Actualiser</button>
+      </div>
+
+      <!-- Onglets Admin -->
+      <div class="admin-tabs">
+        <button type="button" class="admin-tab active" data-tab="orders">📦 Commandes</button>
+        <button type="button" class="admin-tab" data-tab="stats">📈 Flux & Comparaison</button>
+        <button type="button" class="admin-tab" data-tab="margins">💰 Coûts & Marges</button>
+      </div>
+
+      <!-- ONGLET 1 : COMMANDES -->
+      <section id="tab-orders" class="admin-panel active">
+        <div class="admin-stats-grid">
+          <div class="admin-stat-card">
+            <span class="stat-label">Commandes totales</span>
+            <strong id="statTotalOrders">0</strong>
+          </div>
+          <div class="admin-stat-card">
+            <span class="stat-label">Chiffre d'affaires</span>
+            <strong id="statRevenue">0 FCFA</strong>
+          </div>
+          <div class="admin-stat-card">
+            <span class="stat-label">Paiements Wave</span>
+            <strong id="statWaveCount">0</strong>
+          </div>
+          <div class="admin-stat-card">
+            <span class="stat-label">À livrer (En attente)</span>
+            <strong id="statPendingCount">0</strong>
+          </div>
+        </div>
+
+        <section style="margin-top: 24px; padding: 18px; border-radius: 12px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12);">
+          <h3 style="margin-top:0;">📸 Mettre à jour la photo d'un parfum</h3>
+          <div style="display:flex; flex-direction:column; gap:10px; max-width:420px;">
+            <select id="adminProductSelect" style="padding:10px; border-radius:8px;"></select>
+            <input type="file" id="adminImageFile" accept="image/*" style="padding:8px;" />
+            <button id="adminUploadBtn" style="padding:11px; border-radius:8px; background:#a78bfa; color:#111; font-weight:700; border:none; cursor:pointer;">
+              Envoyer la photo
+            </button>
+            <p id="adminUploadStatus" style="font-size:0.9rem; margin:4px 0 0;"></p>
+          </div>
+        </section>
+
+        <div class="admin-table-wrapper">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>ID / Date</th>
+                <th>Client</th>
+                <th>Livraison</th>
+                <th>Articles</th>
+                <th>Paiement</th>
+                <th>Total</th>
+                <th>Statut</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="adminOrdersBody">
+              <tr>
+                <td colspan="8" style="text-align:center; padding:30px; opacity:0.7;">Aucune commande pour le moment.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ONGLET 2 : FLUX & COMPARAISON MENSUELLE -->
+      <section id="tab-stats" class="admin-panel">
+        <div class="admin-compare-bar">
+          <div class="compare-select-group">
+            <label for="monthA">Mois A (référence) :</label>
+            <input type="month" id="monthA">
+          </div>
+          <div class="compare-select-group">
+            <label for="monthB">Mois B (comparé) :</label>
+            <input type="month" id="monthB">
+          </div>
+          <button type="button" id="compareBtn" class="btn-primary" style="border:none; cursor:pointer; padding:10px 18px;">Comparer</button>
+        </div>
+
+        <div class="admin-stats-grid">
+          <div class="admin-stat-card">
+            <span class="stat-label" id="labelMonthA">Mois A</span>
+            <strong id="revMonthA">0 FCFA</strong>
+            <small id="countMonthA" style="opacity:0.75;">0 commande(s)</small>
+          </div>
+          <div class="admin-stat-card">
+            <span class="stat-label" id="labelMonthB">Mois B</span>
+            <strong id="revMonthB">0 FCFA</strong>
+            <small id="countMonthB" style="opacity:0.75;">0 commande(s)</small>
+          </div>
+          <div class="admin-stat-card">
+            <span class="stat-label">Évolution (B vs A)</span>
+            <strong id="revDiffPct">0%</strong>
+            <small id="revDiffVal" style="opacity:0.75;">0 FCFA</small>
+          </div>
+        </div>
+
+        <!-- Graphique en barres comparatif -->
+        <div class="admin-chart-card">
+          <h3>Comparaison visuelle du chiffre d'affaires</h3>
+          <div class="compare-chart">
+            <div class="chart-col">
+              <div class="chart-bar-wrap">
+                <div id="barMonthA" class="chart-bar bar-a" style="height: 5%;"></div>
+              </div>
+              <span id="chartLabelA">Mois A</span>
+            </div>
+            <div class="chart-col">
+              <div class="chart-bar-wrap">
+                <div id="barMonthB" class="chart-bar bar-b" style="height: 5%;"></div>
+              </div>
+              <span id="chartLabelB">Mois B</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ONGLET 3 : COÛTS & MARGES PRODUITS -->
+      <section id="tab-margins" class="admin-panel">
+        <div class="admin-stats-grid">
+          <div class="admin-stat-card">
+            <span class="stat-label">Marge moyenne / produit</span>
+            <strong id="statAvgMargin">0 FCFA</strong>
+          </div>
+          <div class="admin-stat-card">
+            <span class="stat-label">Taux de marge moyen</span>
+            <strong id="statAvgMarginPct">0%</strong>
+          </div>
+          <div class="admin-stat-card">
+            <span class="stat-label">Produits configurés</span>
+            <strong id="statConfiguredCount">0</strong>
+          </div>
+        </div>
+
+        <!-- Formulaire pour ajouter un nouveau parfum sans toucher au code -->
+        <div class="admin-add-product-card">
+          <h3>+ Ajouter un nouveau parfum au catalogue</h3>
+          <form id="addProductForm" class="admin-add-grid">
+            <input type="text" id="newProdName" placeholder="Nom du parfum *" required>
+            <select id="newProdBrand">
+              <option value="Lattafa">Lattafa</option>
+              <option value="Ahmed Al Maghribi">Ahmed Al Maghribi</option>
+              <option value="Paris Corner">Paris Corner</option>
+              <option value="French Avenue">French Avenue</option>
+              <option value="Autre">Autre marque</option>
+            </select>
+            <select id="newProdCategory">
+              <option value="parfum">Parfum</option>
+              <option value="brume">Brume</option>
+              <option value="huile">Huile parfumée</option>
+              <option value="creme">Crème</option>
+            </select>
+            <input type="text" id="newProdScent" placeholder="Famille (ex: floral gourmand)" required>
+            <input type="number" id="newProdWholesale" placeholder="Prix en gros (FCFA)" min="0" value="0">
+            <input type="number" id="newProdShipping" placeholder="Transport (FCFA)" min="0" value="0">
+            <input type="number" id="newProdPrice" placeholder="Vrai prix de vente (FCFA) *" min="0" required>
+            <input type="text" id="newProdImage" placeholder="Image (ex: images/mon-parfum.jpg)">
+            <input type="text" id="newProdNotes" placeholder="Notes (ex: Vanille, Oud, Musc)" style="grid-column: 1 / -1;">
+            <button type="submit" class="btn-primary" style="grid-column: 1 / -1; border:none; cursor:pointer;">Ajouter au catalogue</button>
+          </form>
+        </div>
+
+        <div class="admin-table-wrapper">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Produit</th>
+                <th>Marque</th>
+                <th>Prix en gros (FCFA)</th>
+                <th>Transport / unité (FCFA)</th>
+                <th>Prix de vente (FCFA)</th>
+                <th>Coût de revient</th>
+                <th>Marge nette</th>
+                <th>Taux (%)</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="adminMarginsBody"></tbody>
+          </table>
+        </div>
+        <p style="font-size:0.8rem; opacity:0.7; margin-top:12px;">
+          - Les nouveaux parfums, ruptures de stock et suppressions sont synchronisés avec Supabase pour tous vos clients.
+        </p>
+      </section>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- Charge les 35 produits depuis script.js -->
+  <script src="script.js"></script>
+  <script>
+    const ADMIN_PIN = "2026";
+    const loginScreen = document.getElementById('adminLogin');
+    const dashboard = document.getElementById('adminDashboard');
+    const ordersBody = document.getElementById('adminOrdersBody');
+    const marginsBody = document.getElementById('adminMarginsBody');
+
+    function formatPriceAdmin(value) {
+      return Number(value || 0).toLocaleString('fr-FR') + ' FCFA';
+    }
+
+    function checkSession() {
+      if (sessionStorage.getItem('ap_admin_unlocked') === '1') {
+        loginScreen.style.display = 'none';
+        dashboard.style.display = 'block';
+        initMonths();
+        renderOrders();
+        renderComparison();
+        refreshAdminUI();
+      }
+    }
+
+    document.getElementById('adminLoginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const pin = document.getElementById('adminPinInput').value.trim();
+      if (pin === ADMIN_PIN) {
+        sessionStorage.setItem('ap_admin_unlocked', '1');
+        document.getElementById('adminPinError').textContent = '';
+        checkSession();
+      } else {
+        document.getElementById('adminPinError').textContent = 'Code PIN incorrect.';
+      }
+    });
+
+    document.getElementById('adminLogoutBtn').addEventListener('click', () => {
+      sessionStorage.removeItem('ap_admin_unlocked');
+      location.reload();
+    });
+
+    // Navigation par onglets
+    document.querySelectorAll('.admin-tab').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.admin-tab').forEach((t) => t.classList.remove('active'));
+        document.querySelectorAll('.admin-panel').forEach((p) => p.classList.remove('active'));
+        tab.classList.add('active');
+        document.getElementById(`tab-${tab.dataset.tab}`)?.classList.add('active');
+      });
+    });
+
+    // --- ONGLET 1 : COMMANDES ---
+    function getOrders() {
+      return JSON.parse(localStorage.getItem('ap_orders') || '[]');
+    }
+
+    function saveOrders(orders) {
+      localStorage.setItem('ap_orders', JSON.stringify(orders));
+    }
+
+    async function getOrdersFromCloud() {
+      if (typeof supabaseClient !== 'undefined' && supabaseClient) {
+        try {
+          const { data, error } = await supabaseClient
+            .from('orders')
+            .select('*')
+            .order('created_at', { ascending: false });
+          if (!error && data) {
+            localStorage.setItem('ap_orders', JSON.stringify(data));
+            return data;
+          }
+        } catch (err) {
+          console.error('Erreur chargement Supabase:', err);
+        }
+      }
+      return getOrders();
+    }
+
+    async function updateOrderStatus(id, newStatus) {
+      if (typeof supabaseClient !== 'undefined' && supabaseClient) {
+        await supabaseClient.from('orders').update({ status: newStatus }).eq('id', id);
+      }
+      const orders = getOrders();
+      const order = orders.find((o) => o.id === id);
+      if (order) {
+        order.status = newStatus;
+        saveOrders(orders);
+      }
+      renderOrders();
+      renderComparison();
+    }
+
+    async function deleteOrder(id) {
+      if (!confirm('Supprimer cette commande ?')) return;
+      if (typeof supabaseClient !== 'undefined' && supabaseClient) {
+        await supabaseClient.from('orders').delete().eq('id', id);
+      }
+      const orders = getOrders().filter((o) => o.id !== id);
+      saveOrders(orders);
+      renderOrders();
+      renderComparison();
+    }
+
+    async function renderOrders() {
+      const orders = await getOrdersFromCloud();
+      document.getElementById('statTotalOrders').textContent = orders.length;
+      const revenue = orders.reduce((sum, o) => sum + Number(o.total || 0), 0);
+      document.getElementById('statRevenue').textContent = formatPriceAdmin(revenue);
+      const waveCount = orders.filter((o) => (o.payment || '').toLowerCase().includes('wave')).length;
+      document.getElementById('statWaveCount').textContent = waveCount;
+      const pendingCount = orders.filter((o) => o.status === 'En attente').length;
+      document.getElementById('statPendingCount').textContent = pendingCount;
+
+      if (orders.length === 0) {
+        ordersBody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:30px; opacity:0.7;">Aucune commande pour le moment.</td></tr>`;
+        return;
+      }
+
+      ordersBody.innerHTML = orders.map((o) => `
+        <tr>
+          <td><strong>${o.id}</strong><br><small style="opacity:0.7;">${o.date}</small></td>
+          <td><strong>${o.customer}</strong><br><small>${o.phone}</small>${o.email ? `<br><small style="opacity:0.7;">${o.email}</small>` : ''}</td>
+          <td>${o.zone}<br><small style="opacity:0.8;">${o.address}</small></td>
+          <td>${(o.items || []).map((item) => `• ${item}`).join('<br>')}</td>
+          <td><span class="pay-badge ${(o.payment || '').toLowerCase().includes('wave') ? 'wave' : 'cod'}">${o.payment}</span></td>
+          <td><strong>${formatPriceAdmin(o.total)}</strong></td>
+          <td>
+            <select class="status-select" onchange="updateOrderStatus('${o.id}', this.value)">
+              <option value="En attente" ${o.status === 'En attente' ? 'selected' : ''}>En attente</option>
+              <option value="Payée" ${o.status === 'Payée' ? 'selected' : ''}>Payée</option>
+              <option value="Livrée" ${o.status === 'Livrée' ? 'selected' : ''}>Livrée</option>
+            </select>
+          </td>
+          <td>
+            <button type="button" class="delete-order-btn" onclick="deleteOrder('${o.id}')">Supprimer</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // --- ONGLET 2 : FLUX & COMPARAISON MENSUELLE ---
+    function getOrderMonthKey(order) {
+      if (order.date && order.date.includes('/')) {
+        const datePart = order.date.split(' ')[0].split(',');
+        const [day, month, year] = datePart[0].split('/');
+        if (year && month) return `${year}-${month.padStart(2, '0')}`;
+      }
+      return '';
+    }
+
+    function initMonths() {
+      const now = new Date();
+      const prev = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+      const fmt = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+      const mA = document.getElementById('monthA');
+      const mB = document.getElementById('monthB');
+      if (mA && !mA.value) mA.value = fmt(prev);
+      if (mB && !mB.value) mB.value = fmt(now);
+    }
+
+    function renderComparison() {
+      const mA = document.getElementById('monthA')?.value || '';
+      const mB = document.getElementById('monthB')?.value || '';
+      const orders = getOrders();
+
+      const ordersA = orders.filter((o) => getOrderMonthKey(o) === mA);
+      const ordersB = orders.filter((o) => getOrderMonthKey(o) === mB);
+
+      const revA = ordersA.reduce((s, o) => s + Number(o.total || 0), 0);
+      const revB = ordersB.reduce((s, o) => s + Number(o.total || 0), 0);
+      const diff = revB - revA;
+      const pct = revA > 0 ? Math.round((diff / revA) * 100) : (revB > 0 ? 100 : 0);
+
+      document.getElementById('labelMonthA').textContent = `Mois A (${mA})`;
+      document.getElementById('labelMonthB').textContent = `Mois B (${mB})`;
+      document.getElementById('chartLabelA').textContent = mA;
+      document.getElementById('chartLabelB').textContent = mB;
+      document.getElementById('revMonthA').textContent = formatPriceAdmin(revA);
+      document.getElementById('revMonthB').textContent = formatPriceAdmin(revB);
+      document.getElementById('countMonthA').textContent = `${ordersA.length} commande(s)`;
+      document.getElementById('countMonthB').textContent = `${ordersB.length} commande(s)`;
+
+      const pctEl = document.getElementById('revDiffPct');
+      pctEl.textContent = `${pct >= 0 ? '+' : ''}${pct}%`;
+      pctEl.style.color = pct >= 0 ? '#4ade80' : '#f87171';
+      document.getElementById('revDiffVal').textContent = `${diff >= 0 ? '+' : ''}${formatPriceAdmin(diff)}`;
+
+      const maxRev = Math.max(revA, revB, 1);
+      document.getElementById('barMonthA').style.height = `${Math.max(4, Math.round((revA / maxRev) * 100))}%`;
+      document.getElementById('barMonthB').style.height = `${Math.max(4, Math.round((revB / maxRev) * 100))}%`;
+    }
+
+    document.getElementById('compareBtn').addEventListener('click', renderComparison);
+
+    // --- ONGLET 3 : COÛTS & MARGES PRODUITS ---
+    function getProductCosts() {
+      return JSON.parse(localStorage.getItem('ap_product_costs') || '{}');
+    }
+
+    async function saveProductCost(id, field, value) {
+      const costs = getProductCosts();
+      if (!costs[id]) costs[id] = {};
+      const numVal = Math.max(0, Number(value) || 0);
+      costs[id][field] = numVal;
+      localStorage.setItem('ap_product_costs', JSON.stringify(costs));
+
+      // Si on modifie le prix de vente, on l'envoie immédiatement à Supabase
+      if (field === 'salePrice') {
+        const prod = products.find(p => Number(p.id) === Number(id));
+        if (prod) {
+          prod.price = numVal;
+          if (typeof supabaseClient !== 'undefined' && supabaseClient) {
+            const { error } = await supabaseClient.from('custom_products').upsert({
+              id: Number(id),
+              name: prod.name,
+              price: numVal,
+              out_of_stock: Boolean(prod.out_of_stock)
+            });
+            if (error) console.error('Erreur mise à jour prix Supabase:', error.message);
+          }
+        }
+      }
+
+      renderMarginsTable();
+    }
+
+    function renderMarginsTable() {
+      if (typeof products === 'undefined' || !marginsBody) return;
+      const costs = getProductCosts();
+
+      let totalMargin = 0;
+      let totalPct = 0;
+      let configured = 0;
+
+      marginsBody.innerHTML = products.map((p) => {
+        const c = costs[p.id] || {};
+        const wholesale = Number(c.wholesale || 0);
+        const shipping = Number(c.shipping || 0);
+        const salePrice = Number(c.salePrice !== undefined ? c.salePrice : p.price);
+        const unitCost = wholesale + shipping;
+        const margin = salePrice - unitCost;
+        const marginPct = salePrice > 0 ? Math.round((margin / salePrice) * 100) : 0;
+
+        if (wholesale > 0 || shipping > 0) {
+          configured += 1;
+          totalMargin += margin;
+          totalPct += marginPct;
+        }
+
+        const marginColor = margin >= 0 ? '#4ade80' : '#f87171';
+
+        return `
+          <tr>
+            <td><strong>${p.name}</strong></td>
+            <td>${p.brand}</td>
+            <td><input type="number" class="cost-input" value="${wholesale}" min="0" onchange="saveProductCost(${p.id}, 'wholesale', this.value)"></td>
+            <td><input type="number" class="cost-input" value="${shipping}" min="0" onchange="saveProductCost(${p.id}, 'shipping', this.value)"></td>
+            <td><input type="number" class="cost-input" value="${salePrice}" min="0" onchange="saveProductCost(${p.id}, 'salePrice', this.value)"></td>
+            <td>${formatPriceAdmin(unitCost)}</td>
+            <td style="color:${marginColor}; font-weight:600;">${formatPriceAdmin(margin)}</td>
+            <td style="color:${marginColor}; font-weight:600;">${marginPct}%</td>
+            <td style="white-space:nowrap;">
+              <button type="button" onclick="toggleStock(${p.id}, ${Boolean(p.out_of_stock)})" style="padding:4px 8px; border-radius:6px; border:none; cursor:pointer; background:${p.out_of_stock ? '#f87171' : '#4ade80'}; color:#111; font-weight:600;">
+                ${p.out_of_stock ? 'Rupture' : 'En stock'}
+              </button>
+              <button type="button" onclick="deleteProduct(${p.id})" style="padding:4px 8px; border-radius:6px; border:none; cursor:pointer; background:#333; color:#fff; margin-left:4px;">
+                Supprimer
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('statConfiguredCount').textContent = `${configured} / ${products.length}`;
+      document.getElementById('statAvgMargin').textContent = formatPriceAdmin(configured > 0 ? Math.round(totalMargin / configured) : 0);
+      document.getElementById('statAvgMarginPct').textContent = `${configured > 0 ? Math.round(totalPct / configured) : 0}%`;
+    }
+
+    document.getElementById('refreshOrdersBtn').addEventListener('click', () => {
+      renderOrders();
+      renderComparison();
+      refreshAdminUI();
+    });
+
+    // Rafraîchit la liste déroulante des photos + le tableau des marges
+    function refreshAdminUI() {
+      const select = document.getElementById('adminProductSelect');
+      if (select && typeof products !== 'undefined') {
+        const currentVal = select.value;
+        select.innerHTML = products
+          .map(p => `<option value="${p.id}">#${p.id} - ${p.name} (${p.brand})</option>`)
+          .join('');
+        if (currentVal && Array.from(select.options).some(o => o.value === currentVal)) {
+          select.value = currentVal;
+        }
+      }
+      if (typeof renderMarginsTable === 'function') renderMarginsTable();
+    }
+
+    document.getElementById('adminProductSelect')?.addEventListener('focus', () => {
+      refreshAdminUI();
+    });
+
+    // Ajouter un nouveau parfum directement dans Supabase
+    document.getElementById('addProductForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (typeof supabaseClient === 'undefined' || !supabaseClient) return alert('Supabase non connecté.');
+
+      const nextId = Math.max(35, ...products.map(p => Number(p.id)), 0) + 1;
+      const newProd = {
+        id: nextId,
+        name: document.getElementById('newProdName').value.trim(),
+        brand: document.getElementById('newProdBrand').value,
+        category: document.getElementById('newProdCategory').value,
+        scent: document.getElementById('newProdScent').value.trim(),
+        price: Number(document.getElementById('newProdPrice').value) || 0,
+        image: document.getElementById('newProdImage').value.trim() || 'logo.png',
+        notes: document.getElementById('newProdNotes').value.trim(),
+        out_of_stock: false,
+        deleted: false,
+        is_new: true
+      };
+
+      const { error } = await supabaseClient.from('custom_products').upsert(newProd);
+      if (error) return alert('Erreur Supabase : ' + error.message);
+
+      products.push(newProd);
+
+      const wholesale = Number(document.getElementById('newProdWholesale').value) || 0;
+      const shipping = Number(document.getElementById('newProdShipping').value) || 0;
+      if (wholesale > 0 || shipping > 0) {
+        const costs = getProductCosts();
+        costs[nextId] = { wholesale, shipping, salePrice: newProd.price };
+        localStorage.setItem('ap_product_costs', JSON.stringify(costs));
+      }
+
+      e.target.reset();
+      refreshAdminUI();
+      alert(`✅ "${newProd.name}" ajouté ! Il est maintenant dans la liste des photos et visible par tous les clients.`);
+    });
+
+    // Basculer En stock / Rupture dans Supabase
+    async function toggleStock(id, isOutOfStock) {
+      if (typeof supabaseClient === 'undefined' || !supabaseClient) return;
+      const prod = products.find(p => Number(p.id) === Number(id));
+      if (!prod) return;
+
+      const newStatus = !isOutOfStock;
+      const { error } = await supabaseClient.from('custom_products').upsert({
+        id: Number(id),
+        name: prod.name,
+        price: prod.price,
+        out_of_stock: newStatus
+      });
+      if (error) return alert('Erreur : ' + error.message);
+
+      prod.out_of_stock = newStatus;
+      refreshAdminUI();
+    }
+
+    // Supprimer un parfum du catalogue pour tous les clients
+    async function deleteProduct(id) {
+      if (!confirm('Supprimer ce parfum du catalogue ?')) return;
+      if (typeof supabaseClient === 'undefined' || !supabaseClient) return;
+
+      const prod = products.find(p => Number(p.id) === Number(id));
+      const { error } = await supabaseClient.from('custom_products').upsert({
+        id: Number(id),
+        name: prod ? prod.name : '',
+        deleted: true
+      });
+      if (error) return alert('Erreur : ' + error.message);
+
+      const idx = products.findIndex(p => Number(p.id) === Number(id));
+      if (idx !== -1) products.splice(idx, 1);
+      refreshAdminUI();
+    }
+
+    checkSession();
+  </script>
+
+  <div style="margin-top:20px; padding:16px; border-radius:12px; border:1px solid rgba(167,139,250,0.4); background:rgba(167,139,250,0.08);">
+  <h3 style="margin:0 0 8px 0;">📊 Affluence du site</h3>
+  <p style="margin:0;">Total visites : <strong id="totalVisits">...</strong> | Aujourd'hui : <strong id="todayVisits">...</strong></p>
+</div>
+
+<script>
+  async function loadVisitsStats() {
+    const client = window.supabaseClient || (typeof supabaseClient !== 'undefined' ? supabaseClient : null);
+    if (!client) return;
+
+    const { count: total } = await client.from('site_visits').select('*', { count: 'exact', head: true });
+    const todayStart = new Date();
+    todayStart.setHours(0, 0, 0, 0);
+    const { count: today } = await client.from('site_visits').select('*', { count: 'exact', head: true }).gte('visited_at', todayStart.toISOString());
+
+    document.getElementById('totalVisits').textContent = total || 0;
+    document.getElementById('todayVisits').textContent = today || 0;
+  }
+  document.addEventListener('DOMContentLoaded', loadVisitsStats);
+</script>
+
+<!-- SECTION GESTION DE LA CHAÎNE COMMUNAUTAIRE -->
+<section style="margin-top: 30px; padding: 20px; border-radius: 16px; border: 1px solid rgba(167,139,250,0.4); background: rgba(167,139,250,0.08);">
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
+    <h2 style="margin:0;">📢 Gérer la Chaîne Communautaire</h2>
+    <button type="button" id="toggleChannelBtn" onclick="toggleChannelStatus()" style="padding:8px 16px; border-radius:999px; border:none; background:#a78bfa; color:#fff; font-weight:600; cursor:pointer;">
+      Chargement...
+    </button>
+  </div>
+
+  <!-- Publier une annonce -->
+  <form onsubmit="publishAdminPost(event)" style="display:grid; gap:10px; max-width:600px; margin-bottom:24px;">
+    <input type="text" id="postTitle" placeholder="Titre de l'annonce / concours" required style="padding:10px; border-radius:8px; border:1px solid #ccc;">
+    <select id="postCategory" style="padding:10px; border-radius:8px; border:1px solid #ccc;">
+      <option value="annonce">Annonce</option>
+      <option value="concours">Jeu Concours</option>
+      <option value="tombola">Tombola</option>
+      <option value="nouveaute">Nouveauté</option>
+    </select>
+    <textarea id="postContent" rows="3" placeholder="Contenu de l'annonce..." required style="padding:10px; border-radius:8px; border:1px solid #ccc;"></textarea>
+    <label><input type="checkbox" id="postPinned"> Épingler en haut de la chaîne</label>
+    <button type="submit" style="padding:10px 18px; border-radius:999px; border:none; background:#7c3aed; color:#fff; font-weight:600; cursor:pointer; width:fit-content;">
+      Publier l'annonce
+    </button>
+  </form>
+
+  <!-- Répondre en tant qu'Admin dans le chat -->
+  <form onsubmit="sendAdminChat(event)" style="display:flex; gap:8px; max-width:600px; margin-bottom:20px;">
+    <input type="text" id="adminChatInput" placeholder="Envoyer un message (badge Admin)..." required style="flex:1; padding:10px; border-radius:8px; border:1px solid #ccc;">
+    <button type="submit" style="padding:10px 16px; border-radius:999px; border:none; background:#10b981; color:#fff; font-weight:600; cursor:pointer;">
+      Envoyer
+    </button>
+  </form>
+
+  <div id="adminPostsList" style="display:grid; gap:10px;"></div>
+  <div id="adminMessagesList" style="display:grid; gap:8px; margin-top:16px;"></div>
+</section>
+
+<script>
+  function getAdminClient() {
+    return window.supabaseClient || (typeof supabaseClient !== 'undefined' ? supabaseClient : null);
+  }
+
+  let currentChannelOpen = true;
+
+  async function loadAdminChannel() {
+    const client = getAdminClient();
+    if (!client) return;
+
+    const { data: settings } = await client.from('channel_settings').select('is_open').eq('id', 1).single();
+    currentChannelOpen = settings ? settings.is_open : true;
+    const btn = document.getElementById('toggleChannelBtn');
+    btn.textContent = currentChannelOpen ? '🔓 Chaîne Ouverte (Cliquer pour fermer)' : '🔒 Chaîne Fermée (Cliquer pour ouvrir)';
+    btn.style.background = currentChannelOpen ? '#10b981' : '#ef4444';
+
+    const { data: posts } = await client.from('channel_posts').select('*').order('created_at', { ascending: false });
+    document.getElementById('adminPostsList').innerHTML = '<h3>Annonces publiées</h3>' + (posts || []).map(p => `
+      <div style="display:flex; justify-content:space-between; align-items:center; padding:10px; border-radius:8px; background:rgba(255,255,255,0.08); border:1px solid rgba(167,139,250,0.3);">
+        <div><strong>${p.is_pinned ? '📌 ' : ''}${p.title}</strong> (${p.category})</div>
+        <button onclick="deleteAdminPost('${p.id}')" style="background:#ef4444; color:#fff; border:none; border-radius:6px; padding:5px 10px; cursor:pointer;">Supprimer</button>
+      </div>
+    `).join('');
+
+    const { data: msgs } = await client.from('channel_messages').select('*').order('created_at', { ascending: false }).limit(20);
+    document.getElementById('adminMessagesList').innerHTML = '<h3>Derniers messages</h3>' + (msgs || []).map(m => `
+      <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 10px; border-radius:8px; background:rgba(255,255,255,0.05);">
+        <div><strong>${m.is_admin ? '👑 Admin' : m.pseudo} :</strong> ${m.message}</div>
+        <button onclick="deleteAdminMsg('${m.id}')" style="background:#ef4444; color:#fff; border:none; border-radius:6px; padding:4px 8px; cursor:pointer;">Suppr.</button>
+      </div>
+    `).join('');
+  }
+
+  async function toggleChannelStatus() {
+    const client = getAdminClient();
+    await client.from('channel_settings').update({ is_open: !currentChannelOpen }).eq('id', 1);
+    loadAdminChannel();
+  }
+
+  async function publishAdminPost(e) {
+    e.preventDefault();
+    const client = getAdminClient();
+    const title = document.getElementById('postTitle').value.trim();
+    const category = document.getElementById('postCategory').value;
+    const content = document.getElementById('postContent').value.trim();
+    const is_pinned = document.getElementById('postPinned').checked;
+
+    await client.from('channel_posts').insert([{ title, category, content, is_pinned }]);
+    e.target.reset();
+    loadAdminChannel();
+  }
+
+  async function sendAdminChat(e) {
+    e.preventDefault();
+    const client = getAdminClient();
+    const message = document.getElementById('adminChatInput').value.trim();
+    await client.from('channel_messages').insert([{ pseudo: 'Admin', message, is_admin: true }]);
+    document.getElementById('adminChatInput').value = '';
+    loadAdminChannel();
+  }
+
+  async function deleteAdminPost(id) {
+    await getAdminClient().from('channel_posts').delete().eq('id', id);
+    loadAdminChannel();
+  }
+
+  async function deleteAdminMsg(id) {
+    await getAdminClient().from('channel_messages').delete().eq('id', id);
+    loadAdminChannel();
+  }
+
+  document.addEventListener('DOMContentLoaded', loadAdminChannel);
+</script>
+
+</body>
+</html>
